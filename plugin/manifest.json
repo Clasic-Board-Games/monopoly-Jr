@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "status": "beta",
   "tagline": "Roll, claim the Kids Quest realms, and collect tolls from every hero who visits.",
-  "description": "A junior property game set in the world of Kids Quest. Pick a hero, roll one die and race around the kingdom. Land on a free realm and you claim it; land on someone else's and you pay a toll, double if they own both spaces of that realm. Solve Puzzle Doors for coins, dodge the Witch's Trap and raid the Treasure Chest. When someone runs out of coins, the richest hero wins. Bots fill empty seats.",
+  "description": "A junior property game set in the world of Kids Quest. Pick a hero, roll one die and race around the kingdom. Land on a free realm and you can buy it; land on someone else's and you pay a toll, double if they own both spaces of that realm. Solve Puzzle Doors for coins, dodge the Witch's Trap and raid the Treasure Chest. When someone runs out of coins, the richest hero wins. Bots fill empty seats.",
   "category": "Board game",
   "players": { "min": 1, "max": 4 },
   "durationMinutes": 20,

@@ -259,7 +259,7 @@
       },
       players: players, current: 0, round: 1, phase: 'roll',
       owners: {}, chest: 0, bank: BANK_COINS, deck: shuffle(CARDS.map(function (_, i) { return i; }), random), discard: [],
-      lastRoll: null, lastCard: null, question: null,
+      lastRoll: null, lastCard: null, question: null, offer: null,
       log: [], logSeq: 0, events: [], eventSeq: 0, winner: null, endReason: null,
     };
     log(state, 'The quest begins! Everyone starts with ' + start + ' coins.', 'start');
@@ -314,11 +314,11 @@
     if (sp.type === 'claim') {
       var owner = state.owners[p.pos];
       if (owner == null) {
-        if (pay(state, p, 'bank', sp.price, sp.name)) {
-          state.owners[p.pos] = p.id;
-          p.stats.claims++;
-          event(state, { type: 'claim', player: p.id, space: p.pos });
-          log(state, p.name + ' claimed ' + sp.name + ' for ' + sp.price + (sp.price === 1 ? ' coin.' : ' coins.'), 'claim');
+        if (p.coins >= sp.price) {
+          state.offer = { player: p.id, space: p.pos, price: sp.price };
+          state.phase = 'buy';
+        } else {
+          log(state, p.name + ' cannot afford ' + sp.name + ' yet.', 'info');
         }
       } else if (owner !== p.id) {
         var toll = tollFor(state, p.pos);
@@ -406,6 +406,7 @@
   function endTurn(state) {
     if (state.phase === 'over') return;
     state.question = null;
+    state.offer = null;
     state.current = (state.current + 1) % state.players.length;
     if (state.current === 0) {
       state.round++;
@@ -431,12 +432,13 @@
     if (state.phase === 'roll') out.push('roll');
     if (state.phase === 'cell') { out.push('payOut'); if (cur(state).keys > 0) out.push('useKey'); }
     if (state.phase === 'question') out.push('answer');
+    if (state.phase === 'buy') { out.push('buy'); out.push('pass'); }
     return out;
   }
 
   /**
    * Apply one move. Throws an Error with a friendly message when it is not allowed.
-   * Moves: { type: 'roll' } | { type: 'payOut' } | { type: 'useKey' } | { type: 'answer', choice }
+   * Moves: { type: 'roll' } | { type: 'buy' } | { type: 'pass' } | { type: 'payOut' } | { type: 'useKey' } | { type: 'answer', choice }
    *        | { type: 'hero', hero }   (pick your hero; anyone, any time before the game ends)
    */
   function move(state, playerId, mv, ctx) {
@@ -454,7 +456,7 @@
     if (turn(state) !== playerId) throw new Error('It is not your turn.');
     var p = cur(state);
     if (type === 'roll') {
-      if (state.phase !== 'roll') throw new Error(state.phase === 'cell' ? 'Get out of the Dungeon Cell first.' : 'Answer the puzzle first.');
+      if (state.phase !== 'roll') throw new Error(state.phase === 'cell' ? 'Get out of the Dungeon Cell first.' : state.phase === 'buy' ? 'Choose to buy or pass first.' : 'Answer the puzzle first.');
       var n = 1 + Math.floor(random() * 6);
       state.lastRoll = { player: p.id, value: n, n: state.eventSeq + 1 };
       event(state, { type: 'roll', player: p.id, value: n });
@@ -477,6 +479,24 @@
       }
       p.inCell = false;
       state.phase = 'roll';
+      return state;
+    }
+    if (type === 'buy' || type === 'pass') {
+      if (state.phase !== 'buy' || !state.offer) throw new Error('There is nothing to buy right now.');
+      var o = state.offer, spc = BOARD[o.space];
+      if (type === 'buy') {
+        if (p.coins < o.price) throw new Error('You do not have enough coins.');
+        pay(state, p, 'bank', o.price, spc.name);
+        state.owners[o.space] = p.id;
+        p.stats.claims++;
+        event(state, { type: 'claim', player: p.id, space: o.space });
+        log(state, p.name + ' claimed ' + spc.name + ' for ' + o.price + (o.price === 1 ? ' coin.' : ' coins.'), 'claim');
+      } else {
+        log(state, p.name + ' passed on ' + spc.name + '.', 'info');
+      }
+      state.offer = null;
+      state.phase = 'roll';
+      endTurn(state);
       return state;
     }
     if (type === 'answer') {
@@ -506,6 +526,12 @@
     var random = (ctx && ctx.random) || Math.random;
     var p = cur(state);
     if (state.phase === 'cell') return move(state, p.id, { type: p.keys ? 'useKey' : 'payOut' }, ctx);
+    if (state.phase === 'buy') {
+      var reserve = 2;
+      var pairOwned = realmSpaces(BOARD[state.offer.space].realm).some(function (i) { return state.owners[i] === p.id; });
+      var buy = p.coins - state.offer.price >= reserve || pairOwned;
+      return move(state, p.id, { type: buy ? 'buy' : 'pass' }, ctx);
+    }
     if (state.phase === 'question') {
       var q = state.question;
       var wrong = q.choices.filter(function (c) { return c !== q.answer; });

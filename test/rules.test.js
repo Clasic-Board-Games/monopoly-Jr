@@ -23,7 +23,7 @@ test('setup fills bots and deals start coins', () => {
   assert.strictEqual(new Set(s.players.map((p) => p.hero)).size, 3);
 });
 
-test('claiming is required and double toll applies to a full realm', () => {
+test('double toll applies to a full realm', () => {
   const s = rules.setup({ players: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], random: seeded(2) });
   s.owners[1] = 'a'; s.owners[3] = 'a';
   assert.strictEqual(rules.tollFor(s, 1), 2);
@@ -34,6 +34,23 @@ test('claiming is required and double toll applies to a full realm', () => {
 test('only the current player may roll', () => {
   const s = rules.setup({ players: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], random: seeded(3) });
   assert.throws(() => rules.move(s, 'b', { type: 'roll' }, { random: seeded(4) }), /not your turn/);
+});
+
+test('landing on a free realm offers buy or pass', () => {
+  const s = rules.setup({ players: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], random: seeded(6) });
+  const roll1 = () => 0; // die shows 1: The Old Crypt
+  rules.move(s, 'a', { type: 'roll' }, { random: roll1 });
+  assert.strictEqual(s.phase, 'buy');
+  assert.deepStrictEqual(rules.legalMoves(s, 'a').filter((m) => m !== 'hero'), ['buy', 'pass']);
+  assert.throws(() => rules.move(s, 'a', { type: 'roll' }, { random: roll1 }), /buy or pass/);
+  rules.move(s, 'a', { type: 'pass' }, { random: roll1 });
+  assert.strictEqual(s.owners[1], undefined);
+  assert.strictEqual(s.players[0].coins, 20);
+  rules.move(s, 'b', { type: 'roll' }, { random: roll1 });
+  rules.move(s, 'b', { type: 'buy' }, { random: roll1 });
+  assert.strictEqual(s.owners[1], 'b');
+  assert.strictEqual(s.players[1].coins, 19);
+  assert.strictEqual(rules.turn(s), 'a');
 });
 
 test('view hides the puzzle answer', () => {
@@ -72,6 +89,7 @@ test('launcher plug-in: human vs bots plays to the end', () => {
     let mv = { type: 'roll' };
     if (v.phase === 'cell') mv = { type: v.legal.includes('useKey') ? 'useKey' : 'payOut' };
     if (v.phase === 'question') mv = { type: 'answer', choice: v.question.choices[0] };
+    if (v.phase === 'buy') mv = { type: guard % 3 ? 'buy' : 'pass' };
     state = plugin.move(JSON.parse(JSON.stringify(state)), 7, mv, { random });
   }
   const r = plugin.result(state);

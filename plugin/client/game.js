@@ -184,6 +184,7 @@
   // -------------------------------------------------------------------------------------------
   function drawSpaces() {
     R.BOARD.forEach(function (sp, i) {
+      $('sp' + i).classList.toggle('offer', view.phase === 'buy' && !!view.offer && view.offer.space === i);
       if (sp.type !== 'claim') return;
       var el = $('sp' + i), owner = view.owners[i];
       el.classList.toggle('owned', owner != null);
@@ -254,6 +255,11 @@
       else if (view.phase === 'cell') {
         status = who + '. You are in the Dungeon Cell.';
         actions = '<button class="btn small" data-act="payOut">Pay 1 coin</button>' + (c.keys ? '<button class="btn alt small" data-act="useKey">Use Escape Key</button>' : '');
+      } else if (view.phase === 'buy' && view.offer) {
+        var sp = R.BOARD[view.offer.space];
+        status = who + '. Buy <b>' + esc(sp.name) + '</b> for ' + view.offer.price + ' coin' + (view.offer.price > 1 ? 's' : '') + '?' +
+          (R.BOARD.some(function (o, i) { return o.realm === sp.realm && view.owners[i] === c.id; }) ? ' You own the other one, so tolls would double!' : '');
+        actions = '<button class="btn" data-act="buy">Buy for ' + view.offer.price + '🪙</button><button class="btn alt" data-act="pass">Pass</button>';
       } else if (view.phase === 'question') { status = who + '. Solve the Puzzle Door!'; actions = '<button class="btn" data-act="openQuestion">Open the puzzle</button>'; }
     } else {
       status = '<b>' + esc(c.name) + '</b> ' + (c.name === 'You' ? 'are' : 'is') + ' taking a turn…';
@@ -310,7 +316,7 @@
   function showRules() {
     modal('<h2>How to play</h2><div style="text-align:left;font-size:15px;line-height:1.5">' +
       '<p>🎲 Roll one die and walk your hero around the kingdom.</p>' +
-      '<p>🏰 <b>Free realm?</b> You must claim it. <b>Someone else\'s?</b> Pay them the toll. Own both spaces of a color and the toll doubles!</p>' +
+      '<p>🏰 <b>Free realm?</b> Choose to buy it or pass. <b>Someone else\'s?</b> Pay them the toll. Own both spaces of a color and the toll doubles!</p>' +
       '<p>🚪 Pass the <b>Town Gate</b> for 2 coins. 🧩 <b>Puzzle Doors</b> pay 2 coins for a right answer.</p>' +
       '<p>🧪 <b>Potion Shops</b> and the <b>Dungeon Cell</b> put coins in the <b>Treasure Chest</b>. Land on it to take them all.</p>' +
       '<p>🐴 <b>Stables</b> let you ride to the next stable. 📜 <b>Quest Cards</b> can help or trick you.</p>' +
@@ -390,7 +396,7 @@
     var b = ev.target.closest('[data-act]');
     if (!b || b.disabled) return;
     var act = b.getAttribute('data-act'), v = b.getAttribute('data-v');
-    if (act === 'roll' || act === 'payOut' || act === 'useKey') { if (canAct()) send({ type: act }); }
+    if (act === 'roll' || act === 'payOut' || act === 'useKey' || act === 'buy' || act === 'pass') { if (canAct()) send({ type: act }); }
     else if (act === 'openQuestion') openQuestion();
     else if (act === 'answer') { closeModal(); send({ type: 'answer', choice: Number(v) }); }
     else if (act === 'closeCard') { if (pendingClose) { var f = pendingClose; pendingClose = null; f(); } }
