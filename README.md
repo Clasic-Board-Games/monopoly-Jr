@@ -8,13 +8,13 @@ built as a plug-in for the [Clasic Board Games launcher](https://github.com/Clas
 > placeholders until the final brand art is ready.
 
 Everything here is original: the name, the board, the space and card wording and the art. The game uses the classic
-junior property-trading mechanics (roll, must-buy, double tolls for a full color set, first one broke ends it), which
+junior property-trading mechanics (roll, buy, double tolls for a full color set, first one broke ends it), which
 are not protected, but no other game's name, artwork or text.
 
 ## How it plays
 
 * Roll one die and walk your hero around a 32-space kingdom.
-* **Free realm?** You must claim it. **Someone else's?** Pay the toll. Own both spaces of a color and the toll doubles.
+* **Free realm?** Buy it or pass (you can only buy what you can afford). **Someone else's?** Pay the toll. Own both spaces of a color and the toll doubles.
 * **Town Gate**: collect 2 coins each time you pass. **Puzzle Doors**: answer a math question for 2 coins
   (easy adding, adding and taking away, or times tables; set by the host).
 * **Potion Shops** and the **Dungeon Cell** put coins in the **Treasure Chest**. Land on it to take them all.
@@ -34,7 +34,7 @@ and Castle Vladimir.
 | `plugin/` | The launcher plug-in. Point `games.json` at this folder (see below). |
 | `plugin/manifest.json` | Name, lobby options (bots, puzzle level, game length), stats, Elo ranking, leaderboard. |
 | `plugin/server.js` | The launcher's `setup / move / view / result / turn` contract. Plays the bot seats after each move. |
-| `plugin/client/rules.js` | **The rules, as one pure module** (like `packages/rules` in the Acquire repo). Board, cards, tolls, puzzles, bots, views, results. The server and the stand-alone mockup both run this one file. |
+| `plugin/client/rules.js` | **The rules, as one pure module** (like `packages/rules` in the Acquire repo). Board, buy-or-pass, cards, tolls, puzzles, bots, views, results. The server and the stand-alone mockup both run this one file. |
 | `plugin/client/index.html`, `game.js`, `style.css` | The board. Inside the launcher it uses the launcher SDK. Opened on its own it runs a hot-seat game with bots. |
 | `plugin/client/art/` | Hero and realm-guardian portraits rendered from the Kids Quest 3D characters (KayKit, CC0). |
 | `plugin/client/fonts/` | Lilita One and Nunito (SIL OFL), the Kids Quest fonts. |
