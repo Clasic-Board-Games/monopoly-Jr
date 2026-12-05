@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kids Quest: Kingdom Keys</title>
+  <link rel="icon" href="../assets/icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Stand-alone mockup: choose heroes and play hot-seat against bots. Hidden inside the launcher. -->
+  <section id="setup" class="hidden">
+    <div class="setup-card">
+      <div class="logo"><div class="kq">KIDS QUEST</div><div class="kk">KINGDOM <span class="kk">KEYS</span></div></div>
+      <div class="sub">Pick your heroes, roll the die and claim the realms of the kingdom.</div>
+      <div class="seats" id="seats"></div>
+      <div class="opts">
+        <label>Puzzle Doors
+          <select id="optPuzzle">
+            <option value="easy">Easy adding (5-6)</option>
+            <option value="medium">Adding and taking away (7-8)</option>
+            <option value="hard">Times tables (9+)</option>
+            <option value="off">Off</option>
+          </select>
+        </label>
+        <label>Game ends
+          <select id="optRounds">
+            <option value="0">When someone runs out of coins</option>
+            <option value="10">After 10 rounds</option>
+            <option value="15">After 15 rounds</option>
+          </select>
+        </label>
+      </div>
+      <div class="setup-go"><button class="btn" id="startBtn">Start the quest!</button></div>
+      <div class="how">Land on a free realm and you claim it. Land on a friend's realm and pay a toll, double if they own the pair.
+        Pass the Town Gate for 2 coins. When someone runs out of coins, or the Royal Bank is empty, the richest hero wins.</div>
+    </div>
+  </section>
+
+  <section id="table" class="hidden">
+    <div class="board-wrap">
+      <div class="board" id="board">
+        <div class="center">
+          <div class="logo"><div class="kq">KIDS QUEST</div><div class="kk">KINGDOM KEYS</div></div>
+          <div class="dice-row"><div class="die" id="die"></div></div>
+          <div class="status" id="status"></div>
+          <div class="actions" id="actions"></div>
+          <div class="pots">
+            <div class="pot">Treasure Chest<b id="chest">0</b></div>
+            <div class="pot">Royal Bank<b id="bank">0</b></div>
+            <div class="pot">Round<b id="round">1</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="tokens" id="tokens"></div>
+    </div>
+    <aside class="panel">
+      <div id="players"></div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="tools" id="tools"></div>
+    </aside>
+  </section>
+
+  <div id="modal" class="modal hidden"></div>
+
+  <!-- Inside the launcher this loads its SDK. Opened on its own (or as a preview) it is missing, which is fine. -->
+  <script src="/sdk/launcher-sdk.js" onerror="this.remove()"></script>
+  <script src="rules.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

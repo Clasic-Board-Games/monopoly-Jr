@@ -1,0 +1,55 @@
+{
+  "id": "kingdom-keys",
+  "name": "Kids Quest: Kingdom Keys",
+  "version": "0.1.0",
+  "status": "beta",
+  "tagline": "Roll, claim the Kids Quest realms, and collect tolls from every hero who visits.",
+  "description": "A junior property game set in the world of Kids Quest. Pick a hero, roll one die and race around the kingdom. Land on a free realm and you claim it; land on someone else's and you pay a toll, double if they own both spaces of that realm. Solve Puzzle Doors for coins, dodge the Witch's Trap and raid the Treasure Chest. When someone runs out of coins, the richest hero wins. Bots fill empty seats.",
+  "category": "Board game",
+  "players": { "min": 1, "max": 4 },
+  "durationMinutes": 20,
+  "ages": "5+",
+  "icon": "assets/icon.svg",
+  "cover": {
+    "image": "assets/cover.svg",
+    "position": "center 40%",
+    "colors": ["#2a1f6b", "#ffb341", "#ff7a1a"]
+  },
+  "server": "server.js",
+  "client": "client/index.html",
+  "options": [
+    { "key": "bots", "label": "Bot heroes", "type": "select", "default": 1,
+      "choices": [ { "value": 0, "label": "No bots" }, { "value": 1, "label": "1 bot" }, { "value": 2, "label": "2 bots" }, { "value": 3, "label": "3 bots" } ] },
+    { "key": "puzzle", "label": "Puzzle Doors", "type": "select", "default": "easy",
+      "choices": [ { "value": "easy", "label": "Easy adding (ages 5-6)" }, { "value": "medium", "label": "Adding and taking away (7-8)" }, { "value": "hard", "label": "Times tables (9+)" }, { "value": "off", "label": "Off" } ] },
+    { "key": "rounds", "label": "Game ends", "type": "select", "default": 0,
+      "choices": [ { "value": 0, "label": "When someone runs out of coins" }, { "value": 10, "label": "After 10 rounds" }, { "value": 15, "label": "After 15 rounds" }, { "value": 20, "label": "After 20 rounds" } ] }
+  ],
+  "stats": [
+    { "key": "finalCoins", "label": "Best final coins", "aggregate": "max" },
+    { "key": "claims", "label": "Realms claimed", "aggregate": "sum" },
+    { "key": "tollsCollected", "label": "Tolls collected", "aggregate": "sum" },
+    { "key": "puzzlesSolved", "label": "Puzzles solved", "aggregate": "sum" },
+    { "key": "laps", "label": "Laps of the kingdom", "aggregate": "sum" }
+  ],
+  "ranking": {
+    "type": "elo",
+    "label": "Kingdom rating",
+    "description": "Titles from Kingdom rating (Squire, Explorer, Champion, Keymaster)",
+    "start": 1000,
+    "k": 32,
+    "tiers": [
+      { "min": 0, "name": "Squire", "color": "#EDE9FE", "textColor": "#4C1D95" },
+      { "min": 1040, "name": "Explorer", "color": "#DBEAFE", "textColor": "#1E3A8A" },
+      { "min": 1120, "name": "Champion", "color": "#FDE7C7", "textColor": "#7A4100" },
+      { "min": 1220, "name": "Keymaster", "color": "#FEF3C7", "textColor": "#92400E" }
+    ]
+  },
+  "leaderboard": { "columns": ["rank", "score", "played", "wins", "winRate", "stat:finalCoins", "stat:claims"], "sortBy": "score" },
+  "profileStats": ["stat:finalCoins", "stat:claims", "stat:puzzlesSolved", "winRate"],
+  "familyTotals": [
+    { "stat": "claims", "aggregate": "sum", "label": "Realms claimed by everyone" },
+    { "stat": "puzzlesSolved", "aggregate": "sum", "label": "Puzzle Doors solved" },
+    { "stat": "finalCoins", "aggregate": "max", "label": "Richest finish" }
+  ]
+}

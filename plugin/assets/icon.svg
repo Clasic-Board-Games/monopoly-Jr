@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Placeholder icon (shield + key, Kids Quest colors) until the final logo lands. -->
+  <defs>
+    <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2f99"/><stop offset="1" stop-color="#1d1858"/></linearGradient>
+    <linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffd860"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffb341" stop-opacity=".55"/><stop offset="1" stop-color="#ffb341" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0b0e24"/>
+  <path d="M256 52 L428 104 V250 C428 360 350 430 256 466 C162 430 84 360 84 250 V104 Z" fill="url(#sh)" stroke="#ffb341" stroke-width="16" stroke-linejoin="round"/>
+  <circle cx="256" cy="250" r="150" fill="url(#glow)"/>
+  <g fill="url(#gd)" stroke="#3b1d00" stroke-width="10" stroke-linejoin="round">
+    <circle cx="256" cy="168" r="62"/>
+    <path d="M232 220 H280 V376 L256 400 L232 376 Z"/>
+    <path d="M280 300 H326 V328 H280 Z M280 344 H312 V370 H280 Z"/>
+  </g>
+  <circle cx="256" cy="168" r="24" fill="#2a1f6b" stroke="#3b1d00" stroke-width="8"/>
+</svg>

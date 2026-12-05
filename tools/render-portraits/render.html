@@ -1,0 +1,41 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"/scratch/render/node_modules/three/build/three.module.js","three/addons/":"/scratch/render/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const loader = new GLTFLoader();
+const load = (u) => new Promise((res, rej) => loader.load(u, res, undefined, rej));
+const S = 512;
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(S, S); renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+let rig = null;
+window.listClips = async (rigUrl) => { rig = await load(rigUrl); return rig.animations.map(a => a.name); };
+window.renderChar = async (url, clipName, t, mode, yaw) => {
+  const g = await load(url);
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x443366, 2.2));
+  const d = new THREE.DirectionalLight(0xfff1dd, 2.4); d.position.set(2, 4, 3); scene.add(d);
+  const r2 = new THREE.DirectionalLight(0x9b8cff, 1.4); r2.position.set(-3, 2, -2); scene.add(r2);
+  const root = g.scene; scene.add(root);
+  root.rotation.y = yaw ?? 0.45;
+  if (rig && clipName) {
+    const clip = rig.animations.find(a => a.name === clipName);
+    if (clip) { const m = new THREE.AnimationMixer(root); m.clipAction(clip).play(); m.update(t || 0.3); }
+  }
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  root.traverse(o => { if (o.isMesh || o.isSkinnedMesh) { o.frustumCulled = false; const b = new THREE.Box3(); if (o.isSkinnedMesh) { o.computeBoundingBox(); b.copy(o.boundingBox).applyMatrix4(o.matrixWorld); } else b.setFromObject(o); box.union(b); } });
+  const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
+  let h = size.y, cy = c.y;
+  if (mode === 'bust') { h = size.y * 0.55; cy = box.max.y - h * 0.5; }
+  const dist = (h * 0.62) / Math.tan(THREE.MathUtils.degToRad(15));
+  cam.position.set(c.x, cy + h * 0.06, c.z + dist); cam.lookAt(c.x, cy, c.z);
+  renderer.setClearColor(0x000000, 0);
+  renderer.render(scene, cam);
+  return renderer.domElement.toDataURL('image/png');
+};
+window.ready = true;
+</script></body></html>

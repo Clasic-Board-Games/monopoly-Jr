@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <!-- Placeholder cover until the final logo and key art land. -->
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#3a2b8f"/><stop offset=".6" stop-color="#17134a"/><stop offset="1" stop-color="#0b0e24"/></radialGradient>
+    <linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffd860"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <g opacity=".5">
+    <rect x="120" y="640" width="1360" height="70" rx="14" fill="#1d1858" stroke="#5b45c4" stroke-width="4"/>
+    <g fill="#ef4444"><rect x="150" y="650" width="110" height="14" rx="4"/></g><g fill="#facc15"><rect x="290" y="650" width="110" height="14" rx="4"/></g>
+    <g fill="#22c55e"><rect x="430" y="650" width="110" height="14" rx="4"/></g><g fill="#6366f1"><rect x="570" y="650" width="110" height="14" rx="4"/></g>
+    <g fill="#9a6b4f"><rect x="920" y="650" width="110" height="14" rx="4"/></g><g fill="#5fc8f0"><rect x="1060" y="650" width="110" height="14" rx="4"/></g>
+    <g fill="#f472b6"><rect x="1200" y="650" width="110" height="14" rx="4"/></g><g fill="#ff8a1f"><rect x="1340" y="650" width="110" height="14" rx="4"/></g>
+  </g>
+  <text x="800" y="330" text-anchor="middle" font-family="Lilita One, Impact, sans-serif" font-size="80" letter-spacing="26" fill="#ff7a1a" stroke="#3b1d00" stroke-width="6" paint-order="stroke">KIDS QUEST</text>
+  <text x="800" y="500" text-anchor="middle" font-family="Lilita One, Impact, sans-serif" font-size="190" fill="url(#gd)" stroke="#3b1d00" stroke-width="14" paint-order="stroke">KINGDOM KEYS</text>
+</svg>
