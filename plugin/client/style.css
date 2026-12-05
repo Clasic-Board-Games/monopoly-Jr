@@ -185,16 +185,82 @@ h1, h2, h3, .display { font-family: 'Lilita One', Nunito, sans-serif; font-weigh
 .podium .step { border-radius: 12px 12px 0 0; background: linear-gradient(var(--pc), color-mix(in srgb, var(--pc) 40%, #0b0e24)); color: #111; font-family: 'Lilita One'; font-size: 26px; padding-top: 6px; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #7f1d1d; border: 1px solid var(--bad); padding: 10px 18px; border-radius: 12px; z-index: 30; }
 
-/* phones and narrow screens: board on top, panel below */
-@media (max-width: 900px) {
-  :root { --board: min(calc(100vw - 16px), 720px); }
-  #table { flex-direction: column; align-items: center; padding: 8px; }
-  .panel { width: var(--board); max-height: none; }
-  .log { max-height: 220px; }
+/* ---------- phones, tablets and small frames ---------- */
+button, .space { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.space { cursor: pointer; }
+.space:focus-visible { outline: 3px solid var(--gold2); outline-offset: -3px; }
+.info-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; }
+.info-row b { color: var(--gold2); }
+.tap-hint { display: none; color: var(--muted); font-size: 12px; text-align: center; }
+
+/* A small board (set from JS when it is under 600 px): names give way to pictures, tap a space for details. */
+.board-wrap.compact .space:not(.corner) .nm { display: none; }
+.board-wrap.compact .space.claim .gd { display: block; opacity: .95; inset: 24% 4% 22% 4%; width: 92%; height: 54%; }
+.board-wrap.compact .side-top.claim .gd { inset: 4% 4% 42% 4%; }
+.board-wrap.compact .side-left.claim .gd { inset: 10% 26% 30% 2%; width: 72%; }
+.board-wrap.compact .side-right.claim .gd { inset: 10% 2% 30% 26%; width: 72%; }
+.board-wrap.compact .space .pr { position: absolute; bottom: 1px; left: 0; right: 0; margin: 0; font-size: max(9px, 1.2em); text-shadow: 0 1px 2px #000; }
+.board-wrap.compact .side-left .pr { right: 22%; } .board-wrap.compact .side-right .pr { left: 22%; }
+.board-wrap.compact .space .ic { font-size: max(15px, 2.2em); }
+.board-wrap.compact .space.corner .nm { font-size: max(8px, 1em); }
+.board-wrap.compact .toll { display: none; }
+.board-wrap.compact .space .flag { width: max(14px, 1.9em); height: max(14px, 1.9em); }
+.board-wrap.compact .center { gap: 6px; padding: 6px; }
+.board-wrap.compact .center .logo { font-size: max(20px, calc(var(--board) * .07)); }
+.board-wrap.compact .status { font-size: max(14px, calc(var(--board) * .03)); min-height: 0; padding: 0 4%; }
+.board-wrap.compact .center .btn { font-size: 17px; padding: 10px 18px; }
+.board-wrap.compact .pot { font-size: 11px; padding: 3px 8px; border-radius: 10px; }
+.board-wrap.compact .die { width: max(40px, calc(var(--board) * .12)); height: max(40px, calc(var(--board) * .12)); }
+.board-wrap.compact + .panel .tap-hint, .board-wrap.compact ~ .tap-hint { display: block; }
+
+/* Portrait phones and narrow frames: board on top, everything else below. */
+@media (max-width: 900px) and (orientation: portrait), (max-width: 700px) and (min-height: 561px) {
+  :root { --board: min(calc(100vw - 12px), calc(100svh - 150px), 720px); }
+  #table { flex-direction: column; align-items: center; padding: 6px; gap: 8px; }
+  .panel { width: min(calc(100vw - 12px), 720px); max-height: none; }
+  #players { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 6px; }
+  .pcard { grid-template-columns: 40px 1fr auto; padding: 6px 8px; gap: 6px; border-radius: 12px; }
+  .pcard .av { width: 40px; height: 40px; border-radius: 10px; }
+  .pcard .nm { font-size: 15px; } .pcard .meta { font-size: 11px; }
+  .pcard .coins { font-size: 20px; } .pcard .coins small { display: none; }
+  .pcard .chips { display: none; }
+  .log { max-height: 150px; min-height: 90px; font-size: 12px; }
+  .board { border-radius: 14px; padding: 3px; gap: 2px; box-shadow: 0 0 0 2px #0b0e24, 0 0 0 4px var(--gold), 0 14px 30px rgba(0,0,0,.5); }
+  .space { border-radius: 5px; }
 }
-@media (max-width: 600px) {
-  .pcard { grid-template-columns: 44px 1fr auto; padding: 8px; gap: 8px; }
-  .pcard .av { width: 44px; height: 44px; }
-  .pcard .nm { font-size: 16px; } .pcard .coins { font-size: 20px; }
-  .space .gd { display: none; }
+
+/* Landscape phones: board fills the height, a slim panel beside it. */
+@media (orientation: landscape) and (max-height: 560px) {
+  :root { --board: calc(100svh - 12px); }
+  #table { flex-direction: row; padding: 6px; gap: 8px; }
+  .panel { width: auto; flex: 1; min-width: 200px; max-width: 360px; max-height: calc(100svh - 12px); }
+  #players { display: flex; flex-direction: column; gap: 6px; }
+  .pcard { grid-template-columns: 36px 1fr auto; padding: 5px 8px; gap: 6px; border-radius: 12px; }
+  .pcard .av { width: 36px; height: 36px; }
+  .pcard .nm { font-size: 14px; } .pcard .meta { font-size: 11px; }
+  .pcard .coins { font-size: 18px; } .pcard .coins small, .pcard .chips { display: none; }
+  .log { min-height: 60px; font-size: 12px; }
+  .board { padding: 3px; gap: 2px; border-radius: 14px; box-shadow: 0 0 0 2px #0b0e24, 0 0 0 4px var(--gold); }
+}
+
+/* Setup screen on phones */
+@media (max-width: 640px) {
+  #setup { padding: 8px; place-items: start center; }
+  .setup-card { padding: 16px 12px; border-radius: 18px; }
+  .setup-card .logo { font-size: 44px; }
+  .setup-card .sub { margin: 4px 0 12px; font-size: 14px; }
+  .seats { grid-template-columns: 1fr; gap: 8px; }
+  .seat { display: grid; grid-template-columns: 72px 1fr; gap: 4px 10px; padding: 10px; }
+  .seat .portrait { grid-row: span 2; width: 72px; }
+  .seat input { margin: 0; font-size: 16px; }
+  .seat .hero-strip { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(8, 1fr); }
+  .hero-strip button { width: 100%; height: auto; aspect-ratio: 1; min-height: 34px; }
+  .seat .swatch { top: 6px; left: 6px; }
+  .opts { flex-direction: column; align-items: stretch; gap: 8px; margin-top: 14px; }
+  .opts label { justify-content: space-between; }
+  .opts select { font-size: 16px; max-width: 62%; }
+  .setup-go .btn { width: 100%; }
+}
+@media (max-width: 640px) and (orientation: landscape), (max-height: 560px) and (orientation: landscape) {
+  .seats { grid-template-columns: 1fr 1fr; }
 }

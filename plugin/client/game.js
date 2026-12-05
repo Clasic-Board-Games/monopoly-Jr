@@ -46,6 +46,8 @@
       var el = document.createElement('div');
       el.className = 'space ' + sp.type + ' side-' + g.side + (g.side === 'corner' ? ' corner' : '');
       el.id = 'sp' + i;
+      el.tabIndex = 0;
+      el.setAttribute('role', 'button');
       el.style.gridRow = g.r; el.style.gridColumn = g.c;
       var html = '';
       if (sp.type === 'claim') {
@@ -407,13 +409,46 @@
     else if (act === 'setHero') { closeModal(); send({ type: 'hero', hero: v }); }
     else if (act === 'newGame') { closeModal(); showSetup(); }
   });
+  // Tap or click a space to see what it is (the only way to read names on a small board).
+  document.addEventListener('click', function (ev) {
+    var sp = ev.target.closest('.space');
+    if (!sp || !view || busy || !$('modal').classList.contains('hidden')) return;
+    showSpace(Number(sp.id.slice(2)));
+  });
+  document.addEventListener('keydown', function (ev) {
+    var sp = ev.target.closest && ev.target.closest('.space');
+    if (sp && (ev.key === 'Enter' || ev.key === ' ') && view) { ev.preventDefault(); showSpace(Number(sp.id.slice(2))); }
+  });
+  function showSpace(i) {
+    var sp = R.BOARD[i], rows = [];
+    if (sp.type === 'claim') {
+      var realm = R.REALMS[sp.realm], owner = view.owners[i] != null ? pById(view.owners[i]) : null;
+      rows.push(['Realm', '<span class="chip" style="--c:' + realm.color + '">' + esc(realm.name) + '</span>']);
+      rows.push(['Price', sp.price + '🪙']);
+      rows.push(['Owner', owner ? esc(owner.name) : 'Nobody yet']);
+      rows.push(['Toll', owner ? view.tolls[i] + '🪙' + (view.tolls[i] > sp.price ? ' (pair owned, doubled)' : '') : sp.price + '🪙, or ' + sp.price * 2 + '🪙 with the pair']);
+      var pair = R.BOARD.map(function (o, k) { return o.realm === sp.realm && k !== i ? o.name : null; }).filter(Boolean)[0];
+      rows.push(['Pair', esc(pair)]);
+    }
+    var pic = sp.type === 'claim' ? art(R.REALMS[sp.realm].guardian) : CORNER_ART[sp.type] ? art(CORNER_ART[sp.type]) : null;
+    modal((pic ? '<img class="art" alt="" src="' + pic + '">' : '<div style="font-size:56px;margin-top:-10px">' + (ICONS[sp.type] || '') + '</div>') +
+      '<h2>' + esc(sp.name) + '</h2>' + (sp.note ? '<p>' + esc(sp.note) + '.</p>' : '') +
+      rows.map(function (r) { return '<div class="info-row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('') +
+      '<div style="margin-top:16px"><button class="btn small" data-act="close">OK</button></div>');
+  }
   document.addEventListener('keydown', function (ev) {
     if (ev.key === ' ' || ev.key === 'Enter') {
       var btn = document.querySelector('#actions .btn');
       if (btn && $('modal').classList.contains('hidden') && document.activeElement === document.body) { ev.preventDefault(); btn.click(); }
     }
   });
-  window.addEventListener('resize', function () { if (view) placeAll(); });
+  function fitBoard() {
+    var w = document.querySelector('.board-wrap').clientWidth;
+    document.querySelector('.board-wrap').classList.toggle('compact', w > 0 && w < 600);
+    if (view) placeAll();
+  }
+  window.addEventListener('resize', fitBoard);
+  window.addEventListener('orientationchange', function () { setTimeout(fitBoard, 200); });
 
   // -------------------------------------------------------------------------------------------
   // Stand-alone setup screen
@@ -480,6 +515,7 @@
     local = { state: R.setup({ players: players, options: { puzzle: $('optPuzzle').value, rounds: Number($('optRounds').value) }, random: Math.random }) };
     $('setup').classList.add('hidden');
     $('table').classList.remove('hidden');
+    fitBoard();
     update(R.view(local.state, null));
   });
 
@@ -492,6 +528,7 @@
   if (window.Launcher && window.parent !== window) {
     mode = 'launcher';
     $('table').classList.remove('hidden');
+    fitBoard();
     launcher = window.Launcher.connect({
       onState: function (v, ctx) {
         ctxPlayers = {};
