@@ -4,7 +4,7 @@ A junior property board game set in the world of [Kids Quest](https://github.com
 built as a plug-in for the [Clasic Board Games launcher](https://github.com/Clasic-Board-Games/Game-Launcher).
 2 to 4 heroes, one die, about 20 minutes, ages 5 and up. Bots fill empty seats.
 
-> **Status: playable mockup (v0.1.0).** The rules, board, bots and launcher plug-in all work. The logo and cover are
+> **Status: playable beta (v0.2.0).** Works on phones (portrait and landscape), tablets and desktops. The rules, board, bots and launcher plug-in all work. The logo and cover are
 > placeholders until the final brand art is ready.
 
 Everything here is original: the name, the board, the space and card wording and the art. The game uses the classic
@@ -67,6 +67,16 @@ ln -s /path/to/monopoly-Jr/plugin /path/to/Game-Launcher/games/kingdom-keys
 
 The game then shows up in the library. The host picks bots, puzzle level and game length in the lobby; the launcher
 handles seats, turns, reconnects, results and the Kingdom rating.
+
+## Publishing a new version
+
+1. Merge your changes to `main` here (CI runs the tests and checks the plug-in loads in the launcher).
+2. Bump `version` in `plugin/manifest.json` and `package.json`, and tag the release, for example
+   `git tag v0.2.0 && git push origin v0.2.0` (or make a GitHub release).
+3. In Game-Launcher's `games.json`, set this game's `ref` to the new tag (or leave it on `main` to always ship the
+   latest).
+4. On the games server: `cd Game-Launcher && git pull && docker compose up -d --build`. The build fetches the game.
+   Do it when nobody is mid-game, because live games end when the launcher restarts.
 
 ## How it fits with Skyline Syndicate (Acquire)
 

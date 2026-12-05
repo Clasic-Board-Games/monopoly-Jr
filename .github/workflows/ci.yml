@@ -1,0 +1,23 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Check the plug-in loads in the Game Launcher
+        run: |
+          git clone --depth 1 https://github.com/Clasic-Board-Games/Game-Launcher.git /tmp/launcher
+          mkdir -p /tmp/games && cp -r plugin /tmp/games/kingdom-keys
+          cd /tmp/launcher && node -e "
+            const { loadGames } = require('./server/games');
+            const g = loadGames(['/tmp/games'], { log: { warn: (m) => { console.error(m); process.exit(1); } } });
+            if (!g.get('kingdom-keys')) { console.error('kingdom-keys did not load'); process.exit(1); }
+            console.log('kingdom-keys loads in the launcher');"
