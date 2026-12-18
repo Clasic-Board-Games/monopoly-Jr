@@ -1,10 +1,12 @@
 /*
  * Kingdom Keys client. Draws the board from a view (rules.view) and sends moves.
  *
- * Two modes:
+ * Three ways to run:
  *  - Launcher: inside the Game Launcher frame. The launcher's server runs ../server.js; we get views through
  *    Launcher.connect() and send moves with game.move().
  *  - Stand-alone mockup: opened directly. We run rules.js here, hot-seat, with bots taking their turns.
+ *  - Car screen (car/, built by tools/build-car.js): hot-seat like the mockup, but the players come from the car
+ *    (window.BackseatGames), every move is saved there, and "It's Milo's turn!" covers the screen between kids.
  */
 (function () {
   'use strict';
@@ -24,6 +26,7 @@
   var view = null;          // what we draw
   var seenEvent = 0, seenLog = 0, seenCard = 0;
   var busy = false, pending = null;
+  var car = null;           // car screen: { sdk, covered, finished }
 
   // -------------------------------------------------------------------------------------------
   // Board geometry: index -> grid cell. 0 is bottom-right, then clockwise.
@@ -250,7 +253,7 @@
     if (view.phase === 'over') {
       var w = pById(view.winner);
       status = '<b>' + esc(w.name) + '</b> wins the kingdom! ' + esc(view.endReason) + '.';
-      actions = '<button class="btn" data-act="showEnd">See the winners</button>';
+      actions = car ? '' : '<button class="btn" data-act="showEnd">See the winners</button>';
     } else if (canAct()) {
       var who = mode === 'local' && humans() > 1 ? '<b>' + esc(c.name) + '</b>, your turn' : 'Your turn';
       if (view.phase === 'roll') { status = who + '. Roll the die!'; actions = '<button class="btn" data-act="roll">Roll 🎲</button>'; }
@@ -271,7 +274,7 @@
   }
 
   function drawTools() {
-    $('tools').innerHTML = mode === 'local'
+    $('tools').innerHTML = mode === 'local' && !car
       ? '<button class="ghost" data-act="newGame">New game</button><button class="ghost" data-act="rules">How to play</button>'
       : '<button class="ghost" data-act="rules">How to play</button>';
   }
@@ -305,7 +308,37 @@
   }
   var pendingClose = null;
 
+  // Car screen: save after every move, cover the screen when a different kid is up, send the result at the end.
+  async function carTurn() {
+    var st = local.state, c = st.players[st.current];
+    if (st.phase === 'over') {
+      if (car.finished) return false;
+      car.finished = true;
+      car.sdk.save(st, 'Game over');
+      var w = st.players.filter(function (p) { return p.id === st.winner; })[0] || { name: 'Someone', coins: 0 };
+      setTimeout(function () {
+        car.sdk.finish({
+          places: st.players.map(function (p) { return p.place || st.players.length; }),
+          stats: st.players.map(function (p) { return { finalCoins: p.coins, claims: p.stats.claims, puzzlesSolved: p.stats.puzzlesSolved, laps: p.stats.laps }; }),
+          endReason: w.name + ' won with ' + w.coins + ' coins. ' + st.endReason + '.',
+          rounds: st.round,
+        });
+      }, 1400);
+      return true;
+    }
+    car.sdk.save(st, c.name + '’s turn · round ' + st.round);
+    if (!c.bot && car.covered !== c.id) {
+      car.covered = c.id;
+      busy = true;
+      await car.sdk.cover(c.seat, c.name + ' is up. Only ' + c.name + ' taps the button.');
+      busy = false;
+      drawAll();
+    }
+    return false;
+  }
+
   function showEnd() {
+    if (car) return;   // the car player shows who won
     var ranked = view.players.slice().sort(function (a, b) { return a.place - b.place; });
     var order = [ranked[1], ranked[0], ranked[2]].filter(Boolean);
     var h = { 1: 110, 2: 80, 3: 56 };
@@ -358,6 +391,7 @@
     view.players.forEach(function (p) { tokenPos[p.id] = p.pos; });
     drawAll();
     if (pending) { var nx = pending; pending = null; update(nx); return; }
+    if (car && await carTurn()) return;
     if (mode === 'local') scheduleBot();
     if (view.phase === 'over' && fresh.length) setTimeout(showEnd, 600);
   }
@@ -407,7 +441,7 @@
     else if (act === 'rules') showRules();
     else if (act === 'pickHero') showHeroPicker();
     else if (act === 'setHero') { closeModal(); send({ type: 'hero', hero: v }); }
-    else if (act === 'newGame') { closeModal(); showSetup(); }
+    else if (act === 'newGame') { closeModal(); if (!car) showSetup(); }
   });
   // Tap or click a space to see what it is (the only way to read names on a small board).
   document.addEventListener('click', function (ev) {
@@ -537,8 +571,30 @@
       },
       onError: function (msg) { toast(msg); },
     });
+  } else if (window.BackseatGames) {
+    startCar();
   } else {
     mode = 'local';
     showSetup();
+  }
+
+  async function startCar() {
+    mode = 'local';
+    var sdk = window.BackseatGames;
+    var g = await sdk.start();
+    car = { sdk: sdk, covered: null, finished: false };
+    if (g.state && g.state.players) {
+      local = { state: g.state };
+    } else {
+      var players = g.seats.map(function (s) {
+        return { id: 'seat' + s.seat, name: s.name, color: s.color, bot: !!s.bot };
+      });
+      var o = g.options || {};
+      local = { state: R.setup({ players: players, options: { puzzle: o.puzzle || 'easy', rounds: o.rounds != null ? Number(o.rounds) : 10 }, random: Math.random }) };
+    }
+    document.body.classList.add('car');
+    $('table').classList.remove('hidden');
+    fitBoard();
+    update(R.view(local.state, null));
   }
 })();
