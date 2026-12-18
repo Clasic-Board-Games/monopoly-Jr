@@ -1,0 +1,11 @@
+{
+  "id": "kingdom-keys",
+  "name": "Kingdom Keys",
+  "blurb": "Roll the die, claim realms and solve Puzzle Doors.",
+  "color": "#ffb341",
+  "icon": "icon.svg",
+  "minPlayers": 2,
+  "maxPlayers": 4,
+  "bots": true,
+  "minutes": 25
+}

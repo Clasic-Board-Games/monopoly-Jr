@@ -5,7 +5,10 @@
   "description": "Kids Quest: Kingdom Keys, a junior property board game plug-in for the Clasic Board Games launcher",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "start": "node tools/serve.js"
+    "start": "node tools/serve.js",
+    "build:car": "node tools/build-car.js"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }
